@@ -48,7 +48,7 @@
       </aside>
     </section>
 
-    <section aria-labelledby="live-heading">
+    <section aria-labelledby="live-heading" id="live-section">
       <div class="section-header">
         <h2 class="section-title" id="live-heading">Available Now</h2>
         <span class="section-count" id="live-count"></span>
@@ -138,11 +138,18 @@
     }
 
     const ready = getReadyMathlets();
-    document.getElementById('live-count').textContent =
-      `${ready.length} interactive ${ready.length === 1 ? 'mathlet' : 'mathlets'}`;
-    document.getElementById('featured-grid').innerHTML = ready
-      .map((item) => renderTopicCard(item, { featured: true }))
-      .join('');
+    const allLive = ready.length === MATHLETS_CATALOG.length;
+    const liveSectionEl = document.getElementById('live-section');
+    if (allLive) {
+      liveSectionEl.hidden = true;
+      document.getElementById('catalog-heading').textContent = 'All Interactive Mathlets';
+    } else {
+      document.getElementById('live-count').textContent =
+        `${ready.length} interactive ${ready.length === 1 ? 'mathlet' : 'mathlets'}`;
+      document.getElementById('featured-grid').innerHTML = ready
+        .map((item) => renderTopicCard(item, { featured: true }))
+        .join('');
+    }
 
     const categories = ['All', ...getCategories()];
     let activeCategory = 'All';
@@ -163,7 +170,7 @@
         return a.status === 'ready' ? -1 : 1;
       });
 
-      catalogCountEl.textContent = `${sorted.length} ${sorted.length === 1 ? 'topic' : 'topics'}`;
+      catalogCountEl.textContent = `${sorted.length} interactive ${sorted.length === 1 ? 'mathlet' : 'mathlets'}`;
       catalogGridEl.innerHTML = sorted.map((item) => renderTopicCard(item)).join('');
 
       filtersEl.innerHTML = categories

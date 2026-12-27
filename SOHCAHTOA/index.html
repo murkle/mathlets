@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOHCAHTOA (Trigonometry) — Mathlets</title>
+  <meta
+    name="description"
+    content="Identify whether to use Sine, Cosine, Tangent, or Pythagoras' Theorem on randomly rotated right-angled triangles."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='11' fill='%23ffffff' stroke='%23182030' stroke-width='2.2'/%3E%3Cpath d='M6.5 19.5 L14 6.5 L21.5 19.5 Z' fill='none' stroke='%23182030' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='14' cy='14' r='2.3' fill='%23d63a2f'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles/mathlets.css" />
+</head>
+<body>
+  <div id="site-nav"></div>
+
+  <main class="page-main">
+    <section class="mathlet-header" aria-labelledby="mathlet-title">
+      <div>
+        <h1 class="mathlet-header__title" id="mathlet-title">SOHCAHTOA (Trigonometry)</h1>
+        <p class="mathlet-header__subtitle">
+          Decide which method should be used to find <code>x</code> in each right-angled triangle: <strong>Sine</strong>, <strong>Cosine</strong>, <strong>Tangent</strong>, or <strong>Pythagoras</strong>.
+        </p>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="SOHCAHTOA interactive exercise">
+      <div class="panel">
+        <div class="panel__head">
+          <span class="panel__label" id="case-badge">Loading triangle…</span>
+          <span class="panel__meta" id="seed-badge">Seed</span>
+        </div>
+
+        <div class="applet-stage" id="ggb-applet-mount">
+          <div class="applet-loading">
+            <div class="spinner" aria-hidden="true"></div>
+            <span>Loading GeoGebra right-angled triangle…</span>
+          </div>
+        </div>
+
+        <div class="applet-footer">
+          <span>Your current question seed is saved automatically across page reloads.</span>
+          <button type="button" class="btn btn--secondary btn--sm" id="btn-next">
+            New Question &rarr;
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="score-strip" aria-label="Progress summary">
+          <div class="score-cell">
+            <span class="score-cell__value" id="stat-score">0/0</span>
+            <span class="score-cell__label">Score</span>
+          </div>
+          <div class="score-cell">
+            <span class="score-cell__value" id="stat-streak">0</span>
+            <span class="score-cell__label">Streak</span>
+          </div>
+          <div class="score-cell">
+            <span class="score-cell__value" id="stat-best">0</span>
+            <span class="score-cell__label">Best Streak</span>
+          </div>
+        </div>
+
+        <div class="panel__body">
+          <div class="question-prompt">
+            <p class="question-prompt__text">
+              Which method should you use to find <strong>x</strong>?
+            </p>
+          </div>
+
+          <div class="choice-grid" id="choice-grid" role="group" aria-label="Trigonometry method choices"></div>
+
+          <div class="action-row" style="margin-top:1rem;">
+            <button type="button" class="btn btn--ghost" id="btn-hint">Hint</button>
+            <button type="button" class="btn btn--ghost" id="btn-reveal">Show Solution</button>
+            <span class="action-row__spacer"></span>
+            <button type="button" class="btn btn--ghost btn--sm" id="btn-reset">Reset</button>
+          </div>
+
+          <div id="feedback-box" hidden aria-live="polite"></div>
+          <div id="hint-box" hidden aria-live="polite"></div>
+          <div id="solution-box" hidden aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

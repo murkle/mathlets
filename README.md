@@ -51,6 +51,11 @@ No adverts, no tracking — just Math Practice.
 - **Gradient** (`Gradient/`): Calculate integer, fractional, zero, and undefined vertical slopes on a GeoGebra coordinate grid.
 - **Linear Graphs** (`LinearGraphs/`): Find straight-line equations across 3 progressive levels (fixing the original level fall-through bug) with live visual comparison.
 - **Quadratic Graphs** (`QuadraticGraphs/`): Identify parabola equations in factored, vertex, or expanded form with live GeoGebra visual comparison.
+- **Graph Transformations** (`GraphTransformations/`): Identify reflections, stretches, translations (GCSE), modulus curves, and inverses `f⁻¹(x)` (C3) on live GeoGebra graphs.
+- **SOHCAHTOA (Trigonometry)** (`SOHCAHTOA/`): Identify Sine, Cosine, Tangent, or Pythagoras across 11 right-angled triangle configurations.
+- **Transformations** (`Transformations/`): Drag vertices on a GeoGebra grid to perform translations (JLM column vectors), reflections, enlargements, and rotations across 6 modes.
+- **Vectors** (`Vectors/`): Express regular-hexagon vectors in terms of basis vectors **a** and **b**, including reversed basis vectors and edge midpoints.
+- **Estimation (EyeBall)** (`EyeBall/`): 11 interactive GeoGebra visual estimation challenges (midpoints, bisectors, centres, right angles) modernized from the legacy Java applet.
 
 ## Testing & Deployment
 
