@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tables &amp; Operation Squares — Mathlets</title>
+  <meta
+    name="description"
+    content="Timed mental arithmetic grids for 5×5 and 10×10 multiplication, addition, subtraction number bonds, and exact division."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='11' fill='%23ffffff' stroke='%23182030' stroke-width='2.2'/%3E%3Cpath d='M6.5 19.5 L14 6.5 L21.5 19.5 Z' fill='none' stroke='%23182030' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='14' cy='14' r='2.3' fill='%23d63a2f'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles/mathlets.css" />
+</head>
+<body>
+  <div id="site-nav"></div>
+
+  <main class="page-main">
+    <section class="mathlet-header" aria-labelledby="mathlet-title">
+      <div>
+        <h1 class="mathlet-header__title" id="mathlet-title">Tables &amp; Operation Squares</h1>
+        <p class="mathlet-header__subtitle">
+          Type each cell's answer to advance automatically. The timer starts on your first keystroke.
+        </p>
+      </div>
+
+      <div class="mathlet-controls">
+        <label for="mode-select">Grid mode:</label>
+        <select id="mode-select" class="select-control" aria-label="Select Operation Square mode"></select>
+      </div>
+    </section>
+
+    <section class="workspace--focused" aria-label="Operation Square timed grid">
+      <div class="panel">
+        <div class="panel__head">
+          <span class="panel__label" id="mode-badge">Multiplication 5 × 5</span>
+          <span class="panel__meta" id="seed-badge">Seed</span>
+        </div>
+
+        <div class="score-strip" aria-label="Grid timing and progress">
+          <div class="score-cell">
+            <span class="score-cell__value" id="stat-progress">0/25</span>
+            <span class="score-cell__label">Completed</span>
+          </div>
+          <div class="score-cell">
+            <span class="score-cell__value" id="stat-clock">0:00</span>
+            <span class="score-cell__label">Time</span>
+          </div>
+          <div class="score-cell">
+            <span class="score-cell__value" id="stat-best-time">—</span>
+            <span class="score-cell__label">Best Time</span>
+          </div>
+        </div>
+
+        <div class="question-stage" style="min-height: 92px; padding: 1rem;">
+          <div class="question-stage__formula" id="active-prompt-formula"></div>
+        </div>
+
+        <div class="op-grid-wrap">
+          <table class="op-grid" id="op-grid"></table>
+        </div>
+
+        <div class="panel__body">
+          <div class="action-row">
+            <button type="button" class="btn btn--primary" id="btn-new-grid">New Grid</button>
+            <button type="button" class="btn btn--secondary" id="btn-restart">Restart Grid</button>
+            <button type="button" class="btn btn--ghost" id="btn-reveal">Show Answers</button>
+          </div>
+          <div id="feedback-box" hidden aria-live="polite"></div>
+        </div>
+
+        <div class="applet-footer">
+          <span>Row &amp; column headers stay visible; your grid seed and best time save per mode.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

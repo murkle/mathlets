@@ -34,6 +34,12 @@ No adverts, no tracking — just Math Practice.
 - **Primes** (`Primes/`): Prime factorisation (expanded and index notation) across Levels 1–2.
 - **Rounding & Bounds** (`rounding/`): Decimal places, significant figures, and Level 2 error bounds (`lower ≤ x < upper`).
 - **Percentages** (`Percentages/`): Core percentages, reverse percentages, and compound interest with live working evaluation.
+- **Surds** (`Surds/`): All 7 surd simplification, multiplication, addition, and denominator rationalisation cases.
+- **Dimensions of Formulas** (`dimensions/`): All 42 dimensional-analysis formulas (Length, Area, Volume, None of these).
+- **Transformation Matrices** (`Matrices/`): 2×2 geometric transformation matrices (Single & Combined modes).
+- **Tables & Operation Squares** (`OperationSquare/`): Timed mental arithmetic grids across all 5 modes with saved best times.
+- **Equations** (`Equations/`): All 35 standard equation cases across 3 levels plus 3 Challenge cases.
+- **Simplifying** (`simplifying/`): All 15 algebraic simplification cases across 3 levels (with "Cannot be simplified" detection).
 
 ## Testing & Deployment
 
