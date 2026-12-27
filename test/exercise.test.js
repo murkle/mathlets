@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createExerciseController } from '../lib/exercise.js';
+import { bindQuickAdvance, createExerciseController } from '../lib/exercise.js';
 import { createMemoryStorage } from '../lib/storage.js';
 
-function makeController(backend, level = 'mixed') {
+function makeController(backend, level = 'mixed', onStateChange) {
   return createExerciseController({
     mathletId: 'demo-mathlet',
     level,
@@ -18,7 +18,64 @@ function makeController(backend, level = 'mixed') {
         answer: a + b,
       };
     },
+    onStateChange,
   });
+}
+
+function makeFakeButton(initialText = 'Check Answer') {
+  const classes = new Set(['btn', 'btn--primary']);
+  const attrs = new Map();
+  const listeners = new Map();
+  let focused = false;
+  return {
+    tagName: 'BUTTON',
+    textContent: initialText,
+    classList: {
+      add(c) { classes.add(c); },
+      remove(c) { classes.delete(c); },
+      contains(c) { return classes.has(c); },
+      toggle(c, force) {
+        if (force === undefined) {
+          if (classes.has(c)) classes.delete(c);
+          else classes.add(c);
+        } else if (force) {
+          classes.add(c);
+        } else {
+          classes.delete(c);
+        }
+      },
+    },
+    setAttribute(k, v) { attrs.set(k, String(v)); },
+    getAttribute(k) { return attrs.get(k) ?? null; },
+    addEventListener(type, fn) { listeners.set(type, fn); },
+    removeEventListener(type) { listeners.delete(type); },
+    click() { return listeners.get('click')?.(); },
+    focus() { focused = true; },
+    isFocused: () => focused,
+    closest(selector) {
+      return selector.includes('button') ? this : null;
+    },
+  };
+}
+
+function makeFakeDocument() {
+  const listeners = [];
+  return {
+    addEventListener(type, fn, capture) {
+      listeners.push({ type, fn, capture: Boolean(capture) });
+    },
+    removeEventListener(type, fn, capture) {
+      const idx = listeners.findIndex(
+        (l) => l.type === type && l.fn === fn && l.capture === Boolean(capture),
+      );
+      if (idx >= 0) listeners.splice(idx, 1);
+    },
+    async dispatchKeydown(evt) {
+      for (const l of listeners.filter((x) => x.type === 'keydown')) {
+        await l.fn(evt);
+      }
+    },
+  };
 }
 
 test('ExerciseController preserves seed and question identically across page reloads', async () => {
@@ -89,4 +146,101 @@ test('ExerciseController tracks score, streaks, hints, nextQuestion, and isolate
   assert.equal(afterReset.state.attempted, 0);
   assert.equal(afterReset.state.correct, 0);
   assert.equal(afterReset.state.streak, 0);
+});
+
+test('bindQuickAdvance morphs Check Answer to New Question on correct answer and advances on second Enter', async () => {
+  const backend = createMemoryStorage();
+  const checkBtn = makeFakeButton('Check Answer');
+  const nextBtn = makeFakeButton('New Question →');
+  const fakeDoc = makeFakeDocument();
+  let clock = 1000;
+  let currentInput = '';
+  let quick = null;
+
+  const ctrl = makeController(backend, 'mixed', (snap) => {
+    quick?.sync(snap);
+  });
+
+  quick = bindQuickAdvance({
+    controller: ctrl,
+    checkBtn,
+    nextBtn,
+    onSubmit: () => ctrl.submitAnswer(currentInput),
+    onNext: async () => {
+      currentInput = '';
+      await ctrl.nextQuestion();
+    },
+    targetDocument: fakeDoc,
+    now: () => clock,
+  });
+
+  const q1 = await ctrl.init();
+  assert.equal(checkBtn.textContent, 'Check Answer');
+  assert.equal(checkBtn.classList.contains('btn--primary'), true);
+  assert.equal(checkBtn.classList.contains('btn--success'), false);
+
+  // Wrong answer keeps button as "Check Answer" and second Enter does NOT advance
+  currentInput = String(q1.question.answer + 1);
+  await quick.submit();
+  assert.equal(ctrl.getSnapshot().feedback.status, 'incorrect');
+  assert.equal(checkBtn.textContent, 'Check Answer');
+  assert.equal(checkBtn.classList.contains('btn--success'), false);
+
+  clock += 400;
+  await fakeDoc.dispatchKeydown({ key: 'Enter', target: { closest: () => null }, preventDefault() {} });
+  assert.equal(ctrl.getSnapshot().state.questionNumber, 1);
+
+  // First Enter with correct answer marks correct & morphs button to "New Question →"
+  clock += 400;
+  currentInput = String(q1.question.answer);
+  await quick.submit();
+  assert.equal(ctrl.getSnapshot().feedback.status, 'correct');
+  assert.equal(checkBtn.textContent, 'New Question →');
+  assert.equal(checkBtn.classList.contains('btn--success'), true);
+  assert.equal(checkBtn.classList.contains('btn--primary'), false);
+  assert.equal(checkBtn.getAttribute('data-action'), 'next');
+
+  // Same physical Enter keystroke also firing document keydown 5ms later must NOT double-advance
+  clock += 5;
+  await fakeDoc.dispatchKeydown({ key: 'Enter', target: { closest: () => null }, preventDefault() {} });
+  assert.equal(ctrl.getSnapshot().state.questionNumber, 1);
+
+  // Pressing Enter while focused on another button/link/select must NOT hijack it
+  clock += 400;
+  await fakeDoc.dispatchKeydown({
+    key: 'Enter',
+    target: { closest: (sel) => (sel.includes('button') ? {} : null) },
+    preventDefault() {},
+  });
+  assert.equal(ctrl.getSnapshot().state.questionNumber, 1);
+
+  // Pressing Enter a second time (after cooldown) on body/editor advances to Question #2 and restores button
+  clock += 400;
+  let prevented = false;
+  let stopped = false;
+  await fakeDoc.dispatchKeydown({
+    key: 'Enter',
+    target: { closest: () => null },
+    preventDefault() { prevented = true; },
+    stopPropagation() { stopped = true; },
+  });
+  assert.equal(prevented, true);
+  assert.equal(stopped, true);
+  assert.equal(ctrl.getSnapshot().state.questionNumber, 2);
+  assert.equal(checkBtn.textContent, 'Check Answer');
+  assert.equal(checkBtn.classList.contains('btn--primary'), true);
+  assert.equal(checkBtn.classList.contains('btn--success'), false);
+
+  // Clicking the morphed button also advances to Question #3
+  const q2 = ctrl.getSnapshot();
+  currentInput = String(q2.question.answer);
+  await checkBtn.click();
+  assert.equal(checkBtn.textContent, 'New Question →');
+  assert.equal(ctrl.getSnapshot().state.questionNumber, 2);
+
+  await checkBtn.click();
+  assert.equal(ctrl.getSnapshot().state.questionNumber, 3);
+  assert.equal(checkBtn.textContent, 'Check Answer');
+
+  quick.destroy();
 });

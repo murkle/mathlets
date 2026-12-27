@@ -224,11 +224,25 @@ function loadGridForCurrentMode() {
   renderGrid();
 }
 
-newGridBtn.addEventListener('click', () => {
+function startNewGrid() {
   const cur = store.ensureSeed(generateSeed);
   store.update({ seed: nextSeed(cur.seed), questionNumber: cur.questionNumber + 1 });
   loadGridForCurrentMode();
-});
+}
+
+newGridBtn.addEventListener('click', startNewGrid);
+
+document.addEventListener(
+  'keydown',
+  (evt) => {
+    if (!finished) return;
+    if (evt.key !== 'Enter' || evt.repeat || evt.altKey || evt.ctrlKey || evt.metaKey || evt.shiftKey) return;
+    if (evt.target?.closest?.('button, a, select, summary, [role="button"], [role="link"]')) return;
+    evt.preventDefault();
+    startNewGrid();
+  },
+  true,
+);
 
 restartBtn.addEventListener('click', () => {
   loadGridForCurrentMode();

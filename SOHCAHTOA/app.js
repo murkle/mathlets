@@ -3,7 +3,7 @@
  */
 
 import { renderNav, renderFooter } from '../lib/nav.js';
-import { createExerciseController } from '../lib/exercise.js';
+import { bindQuickAdvance, createExerciseController } from '../lib/exercise.js';
 import { mountGeoGebraApplet } from '../lib/ggb-applet.js';
 import { renderFormula } from '../lib/ggb-editor.js';
 import { SOHCAHTOA_GGB_BASE64 } from './applet-data.js';
@@ -144,6 +144,8 @@ async function renderSolution(question, visible) {
   }
 }
 
+let quickAdvance = null;
+
 const controller = createExerciseController({
   mathletId: 'sohcahtoa',
   level: '0',
@@ -180,10 +182,16 @@ const controller = createExerciseController({
     renderFeedback(feedback);
     renderHint(question, hintVisible);
     renderSolution(question, solutionVisible).catch(console.error);
+    quickAdvance?.sync(snapshot);
   },
 });
 
-nextBtn.addEventListener('click', () => controller.nextQuestion());
+quickAdvance = bindQuickAdvance({
+  controller,
+  nextBtn,
+  onNext: () => controller.nextQuestion(),
+  focusNextOnCorrect: true,
+});
 hintBtn.addEventListener('click', () => controller.showHint());
 revealBtn.addEventListener('click', () => controller.revealSolution());
 resetBtn.addEventListener('click', () => controller.resetProgress());

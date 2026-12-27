@@ -135,3 +135,21 @@ test('every status: ready mathlet in catalog has an index.html and ES6 app.js on
     );
   }
 });
+
+test('every createExerciseController mathlet wires bindQuickAdvance for double-Enter and button morphing', () => {
+  const ready = getReadyMathlets();
+  for (const item of ready) {
+    const appPath = path.join(ROOT_DIR, item.path, 'app.js');
+    const src = fs.readFileSync(appPath, 'utf8');
+    if (src.includes('createExerciseController')) {
+      assert.ok(
+        src.includes('bindQuickAdvance'),
+        `${item.path}app.js uses createExerciseController and must wire bindQuickAdvance`,
+      );
+      assert.ok(
+        src.includes('quickAdvance?.sync(snapshot)'),
+        `${item.path}app.js must call quickAdvance?.sync(snapshot) in onStateChange`,
+      );
+    }
+  }
+});

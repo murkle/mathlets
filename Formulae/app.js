@@ -3,7 +3,7 @@
  */
 
 import { renderNav, renderFooter } from '../lib/nav.js';
-import { createExerciseController } from '../lib/exercise.js';
+import { bindQuickAdvance, createExerciseController } from '../lib/exercise.js';
 import { mountGeoGebraApplet } from '../lib/ggb-applet.js';
 import { createFormulaEditor, renderFormula } from '../lib/ggb-editor.js';
 import { FORMULAE_GGB_BASE64 } from './applet-data.js';
@@ -137,6 +137,8 @@ async function renderSolution(question, visible) {
   }
 }
 
+let quickAdvance = null;
+
 const controller = createExerciseController({
   mathletId: 'formulas',
   level: '0',
@@ -171,6 +173,7 @@ const controller = createExerciseController({
     renderFeedback(feedback);
     renderHint(question, hintVisible);
     renderSolution(question, solutionVisible).catch(console.error);
+    quickAdvance?.sync(snapshot);
   },
 });
 
@@ -178,12 +181,16 @@ function submitCurrentValue() {
   controller.submitAnswer(editorHandle ? editorHandle.getValue() : '');
 }
 
-checkBtn.addEventListener('click', submitCurrentValue);
-
-nextBtn.addEventListener('click', async () => {
-  if (editorHandle) editorHandle.clear();
-  await controller.nextQuestion();
-  if (editorHandle) editorHandle.focus();
+quickAdvance = bindQuickAdvance({
+  controller,
+  checkBtn,
+  nextBtn,
+  onSubmit: submitCurrentValue,
+  onNext: async () => {
+    if (editorHandle) editorHandle.clear();
+    await controller.nextQuestion();
+    if (editorHandle) editorHandle.focus();
+  },
 });
 
 hintBtn.addEventListener('click', () => controller.showHint());
@@ -206,7 +213,7 @@ async function bootstrap() {
         foregroundColor: '#182030',
         backgroundColor: '#ffffff',
         preventFocus: true,
-        onSubmit: () => submitCurrentValue(),
+        onSubmit: () => quickAdvance.submit(),
         onKeyboardChange: (isOpen) => {
           keyboardBtn.setAttribute('aria-pressed', String(isOpen));
           keyboardBtn.textContent = isOpen ? 'Hide keypad' : 'Math keypad';

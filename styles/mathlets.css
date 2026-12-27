@@ -568,6 +568,16 @@ input {
   text-decoration: none;
 }
 
+.btn--success {
+  background: var(--success);
+  color: #ffffff;
+}
+
+.btn--success:hover:not(:disabled) {
+  background: hsl(152, 64%, 25%);
+  text-decoration: none;
+}
+
 .btn--secondary {
   background: var(--bg-surface);
   color: var(--ink-primary);

@@ -3,7 +3,7 @@
  */
 
 import { renderNav, renderFooter } from '../lib/nav.js';
-import { createExerciseController } from '../lib/exercise.js';
+import { bindQuickAdvance, createExerciseController } from '../lib/exercise.js';
 import { mountGeoGebraApplet } from '../lib/ggb-applet.js';
 import { renderFormula } from '../lib/ggb-editor.js';
 import { TRANSFORMATIONS_GGB_BASE64 } from './applet-data.js';
@@ -147,6 +147,8 @@ async function renderSolution(question, visible) {
   }
 }
 
+let quickAdvance = null;
+
 const controller = createExerciseController({
   mathletId: 'transformations',
   level: initialLevel,
@@ -191,16 +193,23 @@ const controller = createExerciseController({
     renderFeedback(feedback);
     renderHint(question, hintVisible);
     renderSolution(question, solutionVisible).catch(console.error);
+    quickAdvance?.sync(snapshot);
   },
 });
 
-checkBtn.addEventListener('click', () => controller.submitAnswer('check'));
+quickAdvance = bindQuickAdvance({
+  controller,
+  checkBtn,
+  nextBtn,
+  onSubmit: () => controller.submitAnswer('check'),
+  onNext: () => controller.nextQuestion(),
+  submitOnBodyEnter: true,
+});
 resetShapeBtn.addEventListener('click', () => {
   if (appletHandle?.api && currentInitialCoords) {
     resetDraggableVertices(appletHandle.api, currentInitialCoords);
   }
 });
-nextBtn.addEventListener('click', () => controller.nextQuestion());
 hintBtn.addEventListener('click', () => controller.showHint());
 revealBtn.addEventListener('click', () => controller.revealSolution());
 resetBtn.addEventListener('click', () => controller.resetProgress());

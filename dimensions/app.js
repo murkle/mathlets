@@ -3,7 +3,7 @@
  */
 
 import { renderNav, renderFooter } from '../lib/nav.js';
-import { createExerciseController } from '../lib/exercise.js';
+import { bindQuickAdvance, createExerciseController } from '../lib/exercise.js';
 import { renderFormula } from '../lib/ggb-editor.js';
 import {
   DIMENSION_CHOICES,
@@ -117,6 +117,8 @@ async function renderSolution(question, visible) {
   }
 }
 
+let quickAdvance = null;
+
 const controller = createExerciseController({
   mathletId: 'dimensions',
   level: '0',
@@ -149,6 +151,7 @@ const controller = createExerciseController({
     renderFeedback(feedback);
     renderHint(question, hintVisible);
     renderSolution(question, solutionVisible).catch(console.error);
+    quickAdvance?.sync(snapshot);
   },
 });
 
@@ -164,9 +167,14 @@ choiceGridEl.addEventListener('click', (evt) => {
   }
 });
 
-nextBtn.addEventListener('click', async () => {
-  lastWrongChoice = null;
-  await controller.nextQuestion();
+quickAdvance = bindQuickAdvance({
+  controller,
+  nextBtn,
+  onNext: async () => {
+    lastWrongChoice = null;
+    await controller.nextQuestion();
+  },
+  focusNextOnCorrect: true,
 });
 
 hintBtn.addEventListener('click', () => controller.showHint());

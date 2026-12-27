@@ -4,7 +4,7 @@
  */
 
 import { renderNav, renderFooter } from '../lib/nav.js';
-import { createExerciseController } from '../lib/exercise.js';
+import { bindQuickAdvance, createExerciseController } from '../lib/exercise.js';
 import { createFormulaEditor, renderFormula } from '../lib/ggb-editor.js';
 import { checkFractionAnswer, generateFractionQuestion, LEVEL_LABELS } from './logic.js';
 
@@ -134,6 +134,8 @@ export function mountFractionsApp({
     }
   }
 
+  let quickAdvance = null;
+
   const controller = createExerciseController({
     mathletId: 'fractions',
     level: initialLevel,
@@ -168,6 +170,7 @@ export function mountFractionsApp({
       renderFeedback(feedback);
       renderHint(question, hintVisible);
       renderSolution(question, solutionVisible).catch(console.error);
+      quickAdvance?.sync(snapshot);
     },
   });
 
@@ -175,12 +178,16 @@ export function mountFractionsApp({
     controller.submitAnswer(editorHandle ? editorHandle.getValue() : '');
   }
 
-  checkBtn.addEventListener('click', submitCurrentValue);
-
-  nextBtn.addEventListener('click', async () => {
-    if (editorHandle) editorHandle.clear();
-    await controller.nextQuestion();
-    if (editorHandle) editorHandle.focus();
+  quickAdvance = bindQuickAdvance({
+    controller,
+    checkBtn,
+    nextBtn,
+    onSubmit: submitCurrentValue,
+    onNext: async () => {
+      if (editorHandle) editorHandle.clear();
+      await controller.nextQuestion();
+      if (editorHandle) editorHandle.focus();
+    },
   });
 
   hintBtn.addEventListener('click', () => controller.showHint());
@@ -212,7 +219,7 @@ export function mountFractionsApp({
           foregroundColor: '#182030',
           backgroundColor: '#ffffff',
           preventFocus: true,
-          onSubmit: () => submitCurrentValue(),
+          onSubmit: () => quickAdvance.submit(),
           onKeyboardChange: (isOpen) => {
             keyboardBtn.setAttribute('aria-pressed', String(isOpen));
             keyboardBtn.textContent = isOpen ? 'Hide keypad' : 'Math keypad';

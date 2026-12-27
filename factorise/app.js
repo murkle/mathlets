@@ -3,7 +3,7 @@
  */
 
 import { renderNav, renderFooter } from '../lib/nav.js';
-import { createExerciseController } from '../lib/exercise.js';
+import { bindQuickAdvance, createExerciseController } from '../lib/exercise.js';
 import { createFormulaEditor, renderFormula } from '../lib/ggb-editor.js';
 import {
   CANNOT_FACTORISE_TOKEN,
@@ -116,6 +116,8 @@ async function renderSolution(question, visible) {
   }
 }
 
+let quickAdvance = null;
+
 const controller = createExerciseController({
   mathletId: 'factoring',
   level: initialLevel,
@@ -151,6 +153,7 @@ const controller = createExerciseController({
     renderFeedback(feedback);
     renderHint(question, hintVisible);
     renderSolution(question, solutionVisible).catch(console.error);
+    quickAdvance?.sync(snapshot);
   },
 });
 
@@ -158,13 +161,20 @@ function submitCurrentValue() {
   controller.submitAnswer(editorHandle ? editorHandle.getValue() : '');
 }
 
-checkBtn.addEventListener('click', submitCurrentValue);
-cannotBtn.addEventListener('click', () => controller.submitAnswer(CANNOT_FACTORISE_TOKEN));
-
-nextBtn.addEventListener('click', async () => {
-  if (editorHandle) editorHandle.clear();
-  await controller.nextQuestion();
-  if (editorHandle) editorHandle.focus();
+quickAdvance = bindQuickAdvance({
+  controller,
+  checkBtn,
+  nextBtn,
+  onSubmit: submitCurrentValue,
+  onNext: async () => {
+    if (editorHandle) editorHandle.clear();
+    await controller.nextQuestion();
+    if (editorHandle) editorHandle.focus();
+  },
+});
+cannotBtn.addEventListener('click', () => {
+  const res = controller.submitAnswer(CANNOT_FACTORISE_TOKEN);
+  if (res?.status === 'correct') checkBtn.focus({ preventScroll: true });
 });
 
 hintBtn.addEventListener('click', () => controller.showHint());
@@ -196,7 +206,7 @@ async function bootstrap() {
         foregroundColor: '#182030',
         backgroundColor: '#ffffff',
         preventFocus: true,
-        onSubmit: () => submitCurrentValue(),
+        onSubmit: () => quickAdvance.submit(),
         onKeyboardChange: (isOpen) => {
           keyboardBtn.setAttribute('aria-pressed', String(isOpen));
           keyboardBtn.textContent = isOpen ? 'Hide keypad' : 'Math keypad';

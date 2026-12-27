@@ -58,10 +58,18 @@ function persist() {
   savePreference(BEST_SCORE_KEY, bestScore);
 }
 
+function syncCheckButton() {
+  checkBtn.textContent = currentRoundChecked ? 'Next Challenge →' : 'Check Estimate';
+  checkBtn.classList.toggle('btn--success', currentRoundChecked);
+  checkBtn.classList.toggle('btn--primary', !currentRoundChecked);
+  checkBtn.dataset.action = currentRoundChecked ? 'next' : 'check';
+}
+
 function setControlsDisabled(disabled) {
-  checkBtn.disabled = disabled || currentRoundChecked;
+  checkBtn.disabled = disabled;
   nextBtn.disabled = disabled;
   roundSelectEl.disabled = disabled;
+  syncCheckButton();
 }
 
 function updateStats() {
@@ -104,8 +112,28 @@ function loadRound(roundNumber) {
   setControlsDisabled(false);
 }
 
-checkBtn.addEventListener('click', () => {
-  if (!appletHandle?.api || currentRoundChecked) return;
+function advanceRound() {
+  if (session.round >= TOTAL_ROUNDS) {
+    const finalScore = session.score;
+    const maxTotal = TOTAL_ROUNDS * MAX_SCORE_PER_ROUND;
+    session = { round: 1, score: 0, completedRounds: [] };
+    loadRound(1);
+    showFeedback(
+      'callout--neutral',
+      `Challenge Complete: ${finalScore} / ${maxTotal}`,
+      'Starting a fresh run from Challenge 1 — see if you can beat your best score!',
+    );
+    return;
+  }
+  loadRound(session.round + 1);
+}
+
+function checkOrAdvance() {
+  if (!appletHandle?.api) return;
+  if (currentRoundChecked) {
+    advanceRound();
+    return;
+  }
   const err = revealAndReadEyeBallError(appletHandle.api);
   const result = scoreEyeBallError(err);
   currentRoundChecked = true;
@@ -128,23 +156,22 @@ checkBtn.addEventListener('click', () => {
   const variant = result.points >= 5 ? 'callout--correct' : result.points > 0 ? 'callout--hint' : 'callout--incorrect';
   const heading = result.points > 0 ? `+${result.points} points${errText}` : `0 points${errText}`;
   showFeedback(variant, heading, `${result.message} The exact target is now shown on the diagram.`);
-});
+}
 
-nextBtn.addEventListener('click', () => {
-  if (session.round >= TOTAL_ROUNDS) {
-    const finalScore = session.score;
-    const maxTotal = TOTAL_ROUNDS * MAX_SCORE_PER_ROUND;
-    session = { round: 1, score: 0, completedRounds: [] };
-    loadRound(1);
-    showFeedback(
-      'callout--neutral',
-      `Challenge Complete: ${finalScore} / ${maxTotal}`,
-      'Starting a fresh run from Challenge 1 — see if you can beat your best score!',
-    );
-    return;
-  }
-  loadRound(session.round + 1);
-});
+checkBtn.addEventListener('click', checkOrAdvance);
+nextBtn.addEventListener('click', advanceRound);
+
+document.addEventListener(
+  'keydown',
+  (evt) => {
+    if (evt.key !== 'Enter' || evt.repeat || evt.altKey || evt.ctrlKey || evt.metaKey || evt.shiftKey) return;
+    if (evt.target?.closest?.('button, a, select, summary, [role="button"], [role="link"]')) return;
+    if (checkBtn.disabled) return;
+    evt.preventDefault();
+    checkOrAdvance();
+  },
+  true,
+);
 
 roundSelectEl.addEventListener('change', () => {
   const chosen = Number.parseInt(roundSelectEl.value, 10) || 1;
