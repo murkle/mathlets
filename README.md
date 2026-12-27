@@ -46,6 +46,11 @@ No adverts, no tracking — just Math Practice.
 - **Fractions** (`Fractions/`) & **Algebraic Fractions** (`AlgebraicFractions/`): Numeric fraction operations, all 21 recurring/terminating decimal conversions, and algebraic fraction combination.
 - **nth Terms of Sequences** (`nthterm/`): Linear, fractional, quadratic, exponential (`2^n`), and triangular number sequences across 2 levels.
 - **Differentiation** (`differentiate/`): Power rule (C1), chain/product/quotient rules with exp/ln/trig (C3), and Triple Chain Rule Challenge — exact symbolic derivatives with zero legacy `jsDeriv.js`.
+- **Rearranging Formulas** (`RearrangingFormulas/`): Change the subject of 12 physics & mathematics formulas (23 rearrangements, fixing the original `28s/(u+v)` typo).
+- **Formulas** (`Formulae/`): Interactive GeoGebra geometry diagrams for area, perimeter, and circumference of 7 shapes.
+- **Gradient** (`Gradient/`): Calculate integer, fractional, zero, and undefined vertical slopes on a GeoGebra coordinate grid.
+- **Linear Graphs** (`LinearGraphs/`): Find straight-line equations across 3 progressive levels (fixing the original level fall-through bug) with live visual comparison.
+- **Quadratic Graphs** (`QuadraticGraphs/`): Identify parabola equations in factored, vertex, or expanded form with live GeoGebra visual comparison.
 
 ## Testing & Deployment
 
