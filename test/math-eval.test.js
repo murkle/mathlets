@@ -56,3 +56,15 @@ test('checkNumericAnswer grades valid, invalid, and degree-annotated inputs', ()
   assert.equal(bad.valid, false);
   assert.equal(bad.correct, false);
 });
+
+test('math-eval supports trig powers, reciprocal trig, exponentials, and restricted domains', () => {
+  assert.equal(areExpressionsEquivalent('\\sin^{2}\\left(x\\right)', '(sin(x))^2'), true);
+  assert.equal(areExpressionsEquivalent('sin^2(x) + cos^2(x)', '1'), true);
+  assert.equal(areExpressionsEquivalent('sec^2(x)', '1 / cos(x)^2'), true);
+  assert.equal(areExpressionsEquivalent('-csc^2(x)', '-1 / sin(x)^2'), true);
+  assert.equal(areExpressionsEquivalent('3e^{3x}', '3*exp(3*x)'), true);
+  assert.equal(areExpressionsEquivalent("dy/dx = 2\\sin(x)\\cos(x)", 'sin(2x)'), true);
+  assert.equal(areExpressionsEquivalent('1/(x*ln(x))', '(1/x)/ln(x)'), true);
+  assert.equal(areExpressionsEquivalent('1/(2*sqrt(x))', '0.5*x^(-1/2)'), true);
+});
+

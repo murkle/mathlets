@@ -40,6 +40,12 @@ No adverts, no tracking — just Math Practice.
 - **Tables & Operation Squares** (`OperationSquare/`): Timed mental arithmetic grids across all 5 modes with saved best times.
 - **Equations** (`Equations/`): All 35 standard equation cases across 3 levels plus 3 Challenge cases.
 - **Simplifying** (`simplifying/`): All 15 algebraic simplification cases across 3 levels (with "Cannot be simplified" detection).
+- **Expanding Brackets** (`Expanding/`): All 20 expansion cases across 4 levels (Year 7, KS3, GCSE, A Level), including bivariate and cubic brackets.
+- **Factoring** (`factorise/`): All 26 factorisation cases across 4 levels (KS3, GCSE, A* Quadratics, C1), with AST factor-set grading and irreducible detection.
+- **Completing the Square** (`CompleteSquare/`): All 16 cases across 2 levels (monic, fractional, negative, and non-monic quadratics).
+- **Fractions** (`Fractions/`) & **Algebraic Fractions** (`AlgebraicFractions/`): Numeric fraction operations, all 21 recurring/terminating decimal conversions, and algebraic fraction combination.
+- **nth Terms of Sequences** (`nthterm/`): Linear, fractional, quadratic, exponential (`2^n`), and triangular number sequences across 2 levels.
+- **Differentiation** (`differentiate/`): Power rule (C1), chain/product/quotient rules with exp/ln/trig (C3), and Triple Chain Rule Challenge — exact symbolic derivatives with zero legacy `jsDeriv.js`.
 
 ## Testing & Deployment
 

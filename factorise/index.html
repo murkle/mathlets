@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Factoring — Mathlets</title>
+  <meta
+    name="description"
+    content="Factorise common factors, difference of two squares, monic and non-monic quadratics, grouping, and cubics across 4 progressive levels."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='11' fill='%23ffffff' stroke='%23182030' stroke-width='2.2'/%3E%3Cpath d='M6.5 19.5 L14 6.5 L21.5 19.5 Z' fill='none' stroke='%23182030' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='14' cy='14' r='2.3' fill='%23d63a2f'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles/mathlets.css" />
+</head>
+<body>
+  <div id="site-nav"></div>
+
+  <main class="page-main">
+    <section class="mathlet-header" aria-labelledby="mathlet-title">
+      <div>
+        <h1 class="mathlet-header__title" id="mathlet-title">Factoring</h1>
+        <p class="mathlet-header__subtitle">
+          Factorise each expression completely over the integers, or click <strong>Cannot be factorised</strong> if it is irreducible.
+        </p>
+      </div>
+
+      <div class="mathlet-controls">
+        <label for="level-select">Level:</label>
+        <select id="level-select" class="select-control" aria-label="Select Factoring level">
+          <option value="0">Level 1 — KS3</option>
+          <option value="1">Level 2 — GCSE</option>
+          <option value="2">Level 3 — A* Quadratics</option>
+          <option value="3">Level 4 — C1</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="workspace--focused" aria-label="Factoring interactive exercise">
+      <div class="panel">
+        <div class="panel__head">
+          <span class="panel__label" id="question-badge">Question #1</span>
+          <span class="panel__meta" id="seed-badge">Seed</span>
+        </div>
+
+        <div class="score-strip" aria-label="Progress summary">
+          <div class="score-cell">
+            <span class="score-cell__value" id="stat-score">0/0</span>
+            <span class="score-cell__label">Score</span>
+          </div>
+          <div class="score-cell">
+            <span class="score-cell__value" id="stat-streak">0</span>
+            <span class="score-cell__label">Streak</span>
+          </div>
+          <div class="score-cell">
+            <span class="score-cell__value" id="stat-best">0</span>
+            <span class="score-cell__label">Best Streak</span>
+          </div>
+        </div>
+
+        <div class="question-stage">
+          <p class="question-stage__eyebrow">Factorise fully</p>
+          <div class="question-stage__formula" id="question-formula"></div>
+        </div>
+
+        <div class="panel__body">
+          <div class="answer-section">
+            <span class="answer-label">Enter the fully factorised form (e.g. <code>3(x+y)</code>, <code>(x-3)(x+4)</code>, or <code>(x+1)^2</code>):</span>
+            <div class="answer-row">
+              <div class="editor-shell" id="answer-editor-mount" aria-label="Factorised expression editor"></div>
+            </div>
+
+            <div class="action-row">
+              <button type="button" class="btn btn--primary" id="btn-check">Check Answer</button>
+              <button type="button" class="btn btn--secondary" id="btn-cannot">Cannot be factorised</button>
+              <button type="button" class="btn btn--ghost" id="btn-hint">Hint</button>
+              <button type="button" class="btn btn--ghost" id="btn-reveal">Show Solution</button>
+              <span class="action-row__spacer"></span>
+              <button
+                type="button"
+                class="btn btn--ghost btn--sm"
+                id="btn-keyboard"
+                aria-pressed="false"
+              >
+                Math keypad
+              </button>
+              <button type="button" class="btn btn--ghost btn--sm" id="btn-reset">Reset</button>
+            </div>
+          </div>
+
+          <div id="feedback-box" hidden aria-live="polite"></div>
+          <div id="hint-box" hidden aria-live="polite"></div>
+          <div id="solution-box" hidden aria-live="polite"></div>
+        </div>
+
+        <div class="applet-footer">
+          <span>Your question seed and score are saved independently for each level.</span>
+          <button type="button" class="btn btn--secondary btn--sm" id="btn-next">
+            New Question &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
