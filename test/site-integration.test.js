@@ -153,3 +153,16 @@ test('every createExerciseController mathlet wires bindQuickAdvance for double-E
     }
   }
 });
+
+test('no PEDMAS labelling remains in runtime HTML, JS, or CSS files', () => {
+  const runtimeFiles = walkFiles(ROOT_DIR, ['.html', '.js', '.mjs', '.css']);
+  for (const filePath of runtimeFiles) {
+    const rel = path.relative(ROOT_DIR, filePath);
+    const content = fs.readFileSync(filePath, 'utf8');
+    assert.equal(
+      /pedmas/i.test(content),
+      false,
+      `Found leftover PEDMAS labelling in ${rel}`,
+    );
+  }
+});

@@ -28,7 +28,7 @@ No adverts, no tracking — just Math Practice.
 ## Live Mathlets
 
 - **Circle Theorems** (`CircleTheorems/`): All 11 circle theorem cases using GeoGebra material `yshmp5fc`.
-- **PEDMAS / BIDMAS** (`BIDMAS/`): Order of operations with brackets, indices, and whole-class mode.
+- **BIDMAS** (`BIDMAS/`): Order of operations with brackets, indices (squares, cubes, roots, negative bases), and whole-class mode.
 - **Logarithms** (`Logs/`): Exact integer and fractional logarithms across all 12 cases (bases 2–100).
 - **Decimals** (`Decimals/`): Exact decimal multiplication, division, addition, and subtraction.
 - **Primes** (`Primes/`): Prime factorisation (expanded and index notation) across Levels 1–2.

@@ -1,5 +1,5 @@
 /**
- * PEDMAS / BIDMAS interactive mathlet controller (`BIDMAS/`).
+ * BIDMAS interactive mathlet controller (`BIDMAS/`).
  */
 
 import { renderNav, renderFooter } from '../lib/nav.js';

@@ -1,13 +1,19 @@
 /**
  * Pure domain logic for Simplifying Algebraic Expressions (`simplifying/`).
  *
- * Modernized from mathlets.co.uk/simplifying/ covering all 15 cases (0..14) across
- * 3 levels (KS3 0..10, GCSE 0..11, A Level 0..14), replacing `jsDeriv.js` with
- * safe equivalence checking (`lib/math-eval.js`) and exact canonical simplification:
+ * Modernized from mathlets.co.uk/simplifying/ covering 19 cases (0..18) across
+ * 3 levels:
+ * - Level 0 (KS3):     cases 0..10 (like terms, products, basic division)
+ * - Level 1 (GCSE):    cases 0..11 plus 15..18 (adds zero & negative index laws)
+ * - Level 2 (A Level): all cases 0..18 (adds bivariate & zero/negative index laws)
+ *
+ * Replaces `jsDeriv.js` with safe equivalence checking (`lib/math-eval.js`) and
+ * exact canonical simplification:
  * - Fixes `ReferenceError: rnd is not defined` in original syntax-error catch block
  * - Fixes Case 7 exact term-count computation (allowing negative terms & detecting cancellation)
  * - Supports "Cannot be simplified" button for unlike-term cases (Cases 1, 2, 6)
- * - Enforces fully simplified form (no brackets, no `*` or `/`, no `1x` / `-1x` / `0x`)
+ * - Enforces fully simplified form (no brackets, no `*`, no `1x` / `-1x` / `0x` / `x^0` / `x^1`)
+ * - Accepts both negative-index (`4x^{-3}`) and simplified reciprocal (`4/x^3`) forms
  */
 
 import { areExpressionsEquivalent, normalizeMathInput } from '../lib/math-eval.js';
@@ -21,7 +27,7 @@ function fmtVarPow(name, exp) {
 function fmtVarPowPlain(name, exp) {
   if (exp === 0) return '';
   if (exp === 1) return name;
-  return `${name}^${exp}`;
+  return exp < 0 ? `${name}^(${exp})` : `${name}^${exp}`;
 }
 
 /**
@@ -30,7 +36,7 @@ function fmtVarPowPlain(name, exp) {
 function formatTerm(coeff, px, py, { leading = true, latex = true } = {}) {
   const vars = latex
     ? `${fmtVarPow('x', px)}${fmtVarPow('y', py)}`
-    : `${fmtVarPowPlain('x', px)}${px > 0 && py > 0 ? '*' : ''}${fmtVarPowPlain('y', py)}`;
+    : `${fmtVarPowPlain('x', px)}${px !== 0 && py !== 0 ? '*' : ''}${fmtVarPowPlain('y', py)}`;
 
   const abs = Math.abs(coeff);
   const sign = coeff < 0 ? (leading ? '-' : ' - ') : leading ? '' : ' + ';
@@ -62,7 +68,7 @@ export function simplifyBivariateTerms(terms) {
   nonZero.sort((a, b) => b.px + b.py - (a.px + a.py) || b.px - a.px);
 
   if (nonZero.length === 0) {
-    return { termCount: 1, latex: '0', expr: '0', isZero: true };
+    return { termCount: 1, latex: '0', expr: '0', isZero: true, hasNegativeExp: false };
   }
 
   const latex = nonZero
@@ -71,8 +77,26 @@ export function simplifyBivariateTerms(terms) {
   const expr = nonZero
     .map((t, idx) => formatTerm(t.coeff, t.px, t.py, { leading: idx === 0, latex: false }))
     .join('');
+  const hasNegativeExp = nonZero.some((t) => t.px < 0 || t.py < 0);
 
-  return { termCount: nonZero.length, latex, expr, isZero: false };
+  let reciprocalLatex = null;
+  if (nonZero.length === 1 && hasNegativeExp) {
+    const [{ coeff, px, py }] = nonZero;
+    if (px <= 0 && py <= 0) {
+      const den = `${fmtVarPow('x', -px)}${fmtVarPow('y', -py)}`;
+      const sign = coeff < 0 ? '-' : '';
+      reciprocalLatex = `${sign}\\frac{${Math.abs(coeff)}}{${den}}`;
+    }
+  }
+
+  return {
+    termCount: nonZero.length,
+    latex,
+    expr,
+    isZero: false,
+    hasNegativeExp,
+    reciprocalLatex,
+  };
 }
 
 function pickDistinctPair(rng, min, max) {
@@ -87,19 +111,27 @@ function fmtFactor(coeff, px, py) {
   return coeff < 0 ? `(${inner})` : inner;
 }
 
+const GCSE_CASES = Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18]);
+
 /**
  * Generate a deterministic Simplifying question for the requested level:
  * - `'0'`: Level 1 (KS3, cases 0..10)
- * - `'1'`: Level 2 (GCSE, cases 0..11)
- * - `'2'`: Level 3 (A Level, cases 0..14)
+ * - `'1'`: Level 2 (GCSE, cases 0..11 + zero/negative index laws 15..18)
+ * - `'2'`: Level 3 (A Level, all cases 0..18)
  *
  * @param {ReturnType<import('../lib/random.js').createRng>} rng
  * @param {string} [level='0']
  */
 export function generateSimplifyQuestion(rng, level = '0') {
   const lvl = String(level);
-  const maxCase = lvl === '0' ? 10 : lvl === '1' ? 11 : 14;
-  const caseIndex = rng.int(0, maxCase);
+  let caseIndex;
+  if (lvl === '0') {
+    caseIndex = rng.int(0, 10);
+  } else if (lvl === '1') {
+    caseIndex = rng.pick(GCSE_CASES);
+  } else {
+    caseIndex = rng.int(0, 18);
+  }
 
   switch (caseIndex) {
     case 0: {
@@ -409,7 +441,7 @@ export function generateSimplifyQuestion(rng, level = '0') {
       });
     }
 
-    default: {
+    case 14: {
       // Case 14: (coeff * x^ix * y^iy)^iz
       const ix = rng.int(1, 2);
       const iy = ix === 1 ? 2 : 1;
@@ -429,6 +461,160 @@ export function generateSimplifyQuestion(rng, level = '0') {
         hint: `Raise the coefficient (${coeff}) to the power ${iz}, and multiply each variable's exponent by ${iz}.`,
       });
     }
+
+    case 15: {
+      // Zero index rule: c x^0, (c x^a)^0, c x^a * x^{-a}, or (c x^a) / (d x^a)
+      const variant = rng.int(0, 3);
+      if (variant === 0) {
+        const c = rng.int(2, 9);
+        const qLatex = `${c}x^{0}`;
+        const simp = simplifyBivariateTerms([{ coeff: c, px: 0, py: 0 }]);
+        return buildResult({
+          caseIndex,
+          level: lvl,
+          latex: qLatex,
+          simp,
+          cannotSimplify: false,
+          hint: `Remember the zero index rule: x⁰ = 1 (for x ≠ 0), so ${c}x⁰ = ${c} × 1.`,
+        });
+      }
+      if (variant === 1) {
+        const c = rng.int(2, 6);
+        const a = rng.int(1, 3);
+        const qLatex = `(${formatTerm(c, a, 0, { leading: true })})^{0}`;
+        const simp = simplifyBivariateTerms([{ coeff: 1, px: 0, py: 0 }]);
+        return buildResult({
+          caseIndex,
+          level: lvl,
+          latex: qLatex,
+          simp,
+          cannotSimplify: false,
+          hint: 'Any non-zero expression raised to the power 0 equals 1.',
+        });
+      }
+      if (variant === 2) {
+        const c = rng.int(1, 6);
+        const a = rng.int(2, 5);
+        const left = c === 1 ? `x^{${a}}` : `${c}x^{${a}}`;
+        const qLatex = `${left} \\times x^{-${a}}`;
+        const simp = simplifyBivariateTerms([{ coeff: c, px: 0, py: 0 }]);
+        return buildResult({
+          caseIndex,
+          level: lvl,
+          latex: qLatex,
+          simp,
+          cannotSimplify: false,
+          hint: `Add the powers of x: ${a} + (−${a}) = 0, and x⁰ = 1.`,
+        });
+      }
+      const d = rng.int(2, 5);
+      const mult = rng.int(2, 6);
+      const a = rng.int(2, 5);
+      const qLatex = `\\frac{${d * mult}x^{${a}}}{${d}x^{${a}}}`;
+      const simp = simplifyBivariateTerms([{ coeff: mult, px: 0, py: 0 }]);
+      return buildResult({
+        caseIndex,
+        level: lvl,
+        latex: qLatex,
+        simp,
+        cannotSimplify: false,
+        hint: `Divide ${d * mult} by ${d} and subtract the powers of x: ${a} − ${a} = 0, and x⁰ = 1.`,
+      });
+    }
+
+    case 16: {
+      // Multiplying powers with negative indices: (c x^a) * (d x^b)
+      const hasCoeffs = rng.boolean(0.5);
+      const c = hasCoeffs ? rng.int(2, 5) : 1;
+      const d = hasCoeffs ? rng.int(2, 5) : 1;
+      let a = rng.int(-5, 6);
+      let b = rng.int(-5, 6);
+      while (a === 0 || b === 0 || (a > 0 && b > 0) || a + b === 0) {
+        a = rng.int(-5, 6);
+        b = rng.int(-5, 6);
+      }
+      const qLatex = `${formatTerm(c, a, 0, { leading: true })} \\times ${formatTerm(d, b, 0, { leading: true })}`;
+      const simp = simplifyBivariateTerms([{ coeff: c * d, px: a + b, py: 0 }]);
+      return buildResult({
+        caseIndex,
+        level: lvl,
+        latex: qLatex,
+        simp,
+        cannotSimplify: false,
+        hint: hasCoeffs
+          ? `Multiply the coefficients (${c} × ${d} = ${c * d}) and add the powers of x: ${a} + (${b}) = ${a + b}.`
+          : `When multiplying matching bases, add the indices: ${a} + (${b}) = ${a + b}.`,
+      });
+    }
+
+    case 17: {
+      // Dividing powers with negative indices (or resulting in a negative index): (c x^a) / (d x^b)
+      const hasCoeffs = rng.boolean(0.5);
+      const d = hasCoeffs ? rng.int(2, 5) : 1;
+      const mult = hasCoeffs ? rng.int(2, 6) : 1;
+      const c = d * mult;
+      const subNeg = rng.boolean(0.5);
+      let a;
+      let b;
+      if (subNeg) {
+        // Subtracting a negative power: x^a / x^(-k) = x^(a + k)
+        a = rng.nonZeroInt(-4, 4);
+        b = -rng.int(1, 5);
+        while (a === b) a = rng.nonZeroInt(-4, 4);
+      } else {
+        // Positive powers with a < b giving negative power: x^a / x^b = x^(a - b)
+        a = rng.int(1, 4);
+        b = rng.int(a + 1, a + 5);
+      }
+      const qLatex = `\\frac{${formatTerm(c, a, 0, { leading: true })}}{${formatTerm(d, b, 0, { leading: true })}}`;
+      const simp = simplifyBivariateTerms([{ coeff: mult, px: a - b, py: 0 }]);
+      return buildResult({
+        caseIndex,
+        level: lvl,
+        latex: qLatex,
+        simp,
+        cannotSimplify: false,
+        hint: hasCoeffs
+          ? `Divide the coefficients (${c} ÷ ${d} = ${mult}) and subtract the indices: ${a} − (${b}) = ${a - b}.`
+          : `When dividing matching bases, subtract the bottom index from the top: ${a} − (${b}) = ${a - b}.`,
+      });
+    }
+
+    default: {
+      // Case 18: Power of a power with negative exponents: (x^a)^b or (c x^{-a})^b
+      const withCoeff = rng.boolean(0.4);
+      if (withCoeff) {
+        const c = rng.int(2, 3);
+        const a = -rng.int(1, 4);
+        const b = rng.int(2, 3);
+        const qLatex = `(${formatTerm(c, a, 0, { leading: true })})^{${b}}`;
+        const simp = simplifyBivariateTerms([{ coeff: c ** b, px: a * b, py: 0 }]);
+        return buildResult({
+          caseIndex: 18,
+          level: lvl,
+          latex: qLatex,
+          simp,
+          cannotSimplify: false,
+          hint: `Raise the coefficient ${c} to the power ${b} (${c ** b}) and multiply the indices: (${a}) × ${b} = ${a * b}.`,
+        });
+      }
+      let a = rng.nonZeroInt(-4, 4);
+      let b = rng.nonZeroInt(-3, 3);
+      while ((a > 0 && b > 0) || Math.abs(a) === 1 || Math.abs(b) === 1) {
+        a = rng.nonZeroInt(-4, 4);
+        b = rng.nonZeroInt(-3, 3);
+      }
+      const qLatex = `(x^{${a}})^{${b}}`;
+      const simp = simplifyBivariateTerms([{ coeff: 1, px: a * b, py: 0 }]);
+      return buildResult({
+        caseIndex: 18,
+        level: lvl,
+        latex: qLatex,
+        simp,
+        cannotSimplify: false,
+        hint: `Multiply the indices (watching negative signs): (${a}) × (${b}) = ${a * b}.`,
+      });
+    }
   }
 }
 
@@ -439,6 +625,7 @@ function buildResult({ caseIndex, level, latex, simp, cannotSimplify, hint }) {
       level,
       latex,
       cannotSimplify: true,
+      hasNegativeExp: false,
       expectedTermCount: -1,
       answerLatex: '\\text{Cannot be simplified}',
       canonicalExpr: null,
@@ -452,22 +639,49 @@ function buildResult({ caseIndex, level, latex, simp, cannotSimplify, hint }) {
     };
   }
 
+  const stepLatex = simp.reciprocalLatex
+    ? `${latex} = ${simp.latex} = ${simp.reciprocalLatex}`
+    : `${latex} = ${simp.latex}`;
+
   return {
     caseIndex,
     level,
     latex,
     cannotSimplify: false,
+    hasNegativeExp: Boolean(simp.hasNegativeExp),
     expectedTermCount: simp.termCount,
     answerLatex: simp.latex,
+    reciprocalLatex: simp.reciprocalLatex ?? null,
     canonicalExpr: simp.expr,
     hint,
     steps: [
       {
         note: hint,
-        latex: `${latex} = ${simp.latex}`,
+        latex: stepLatex,
       },
     ],
   };
+}
+
+/**
+ * Check whether `compact` is a fully simplified reciprocal monomial like `1/x^3`,
+ * `4/x^5`, `-4/x^2`, `((4)/(x^3))`, or `-((1)/(x^5))` (from JLM `\frac{...}{...}`).
+ */
+function isSimplifiedReciprocalMonomial(compact) {
+  let s = compact;
+  // Handle optional leading sign wrapping an outer parenthesised fraction, e.g. -((4)/(x^3))
+  if (/^[+-]\(/.test(s) && s.endsWith(')')) {
+    const inner = s.slice(2, -1);
+    if (inner.includes('/')) {
+      s = s[0] + inner;
+    }
+  } else if (s.startsWith('(') && s.endsWith(')')) {
+    const inner = s.slice(1, -1);
+    if (inner.includes('/')) {
+      s = inner;
+    }
+  }
+  return /^[+-]?\(?[+-]?\d+\)?\/\(?[xy](?:\^(?:[2-9]|[1-9]\d+))?(?:[xy](?:\^(?:[2-9]|[1-9]\d+))?)?\)?$/.test(s);
 }
 
 /**
@@ -524,32 +738,39 @@ export function checkSimplifyAnswer(rawInput, question) {
     };
   }
 
-  // Convert JLM exponent braces `x^{2}` -> `x^2` before checking form
+  // Convert JLM exponent braces `x^{2}` / `x^{-3}` and plain `x^(-3)` -> `x^-3` before checking form
   const pre = raw
     .replace(/\^\{\s*([+-]?\d+)\s*\}/g, '^$1')
     .replace(/\\times/g, '*')
     .replace(/\\cdot/g, '*')
     .replace(/\\div/g, '/');
-  const compact = normalizeMathInput(pre).replace(/\s+/g, '');
+  const compact = normalizeMathInput(pre)
+    .replace(/\s+/g, '')
+    .replace(/\^\(([+-]?\d+)\)/g, '^$1');
 
   if (!compact) {
     return { valid: false, correct: false, message: 'Please enter a valid algebraic expression.' };
   }
 
-  if (compact.includes('(') || compact.includes(')')) {
-    return {
-      valid: true,
-      correct: false,
-      message: 'Fully simplified please — remove all brackets.',
-    };
-  }
+  const isAllowedReciprocal =
+    Boolean(question.hasNegativeExp) && isSimplifiedReciprocalMonomial(compact);
 
-  if (compact.includes('*') || compact.includes('/')) {
-    return {
-      valid: true,
-      correct: false,
-      message: 'Fully simplified please — remove multiplication and division signs (e.g. write 12x^2, not 12*x^2).',
-    };
+  if (!isAllowedReciprocal) {
+    if (compact.includes('(') || compact.includes(')')) {
+      return {
+        valid: true,
+        correct: false,
+        message: 'Fully simplified please — remove all brackets.',
+      };
+    }
+
+    if (compact.includes('*') || compact.includes('/')) {
+      return {
+        valid: true,
+        correct: false,
+        message: 'Fully simplified please — remove multiplication and division signs (e.g. write 12x^2, not 12*x^2).',
+      };
+    }
   }
 
   // Reject unsimplified coefficients like 0x, 1x, -1x, x^1, x^0
@@ -557,7 +778,7 @@ export function checkSimplifyAnswer(rawInput, question) {
     return {
       valid: true,
       correct: false,
-      message: 'Fully simplified please — omit coefficients of 1 or 0 and powers of 1 (e.g. write x instead of 1x or x^1).',
+      message: 'Fully simplified please — omit coefficients of 1 or 0 and powers of 0 or 1 (e.g. write x instead of 1x or x^1, and 1 instead of x^0).',
     };
   }
 
@@ -575,13 +796,15 @@ export function checkSimplifyAnswer(rawInput, question) {
     };
   }
 
-  const enteredTerms = countSimplifiedTerms(compact);
-  if (enteredTerms !== question.expectedTermCount) {
-    return {
-      valid: true,
-      correct: false,
-      message: 'Equivalent, but not fully simplified — collect all like terms!',
-    };
+  if (!isAllowedReciprocal) {
+    const enteredTerms = countSimplifiedTerms(compact);
+    if (enteredTerms !== question.expectedTermCount) {
+      return {
+        valid: true,
+        correct: false,
+        message: 'Equivalent, but not fully simplified — collect all like terms!',
+      };
+    }
   }
 
   return { valid: true, correct: true, message: 'Correct!' };
