@@ -89,8 +89,8 @@
         .replace(/"/g, '&quot;');
     }
 
-    function readProgressSummary(mathletId) {
-      const store = createExerciseStore(mathletId, 'mixed');
+    function readProgressSummary(item) {
+      const store = createExerciseStore(item.id, item.defaultLevel ?? '0');
       const state = store.load();
       if (state.attempted > 0) {
         return `${state.correct}/${state.attempted} correct · streak ${state.streak}`;
@@ -103,7 +103,21 @@
       const isReady = item.status === 'ready';
       const levelText =
         item.levels && item.levels > 1 ? `${item.levels} levels` : 'Interactive practice';
-      const progressText = isReady ? readProgressSummary(item.id) : levelText;
+      const progressText = isReady ? readProgressSummary(item) : levelText;
+
+      let actionsHtml = `<span class="topic-card__stats">Coming soon</span>`;
+      if (isReady) {
+        if (Array.isArray(item.levelLinks) && item.levelLinks.length > 0) {
+          actionsHtml = `<div class="topic-card__links">${item.levelLinks
+            .map(
+              (lvl, idx) =>
+                `<a class="btn ${idx === 0 ? 'btn--primary' : 'btn--secondary'} btn--sm" href="${escapeHtml(href)}?level=${encodeURIComponent(lvl.id)}">${escapeHtml(lvl.label)}</a>`,
+            )
+            .join('')}</div>`;
+        } else {
+          actionsHtml = `<a class="btn btn--primary btn--sm" href="${escapeHtml(href)}" id="launch-${escapeHtml(item.id)}${featured ? '-featured' : ''}">Open &rarr;</a>`;
+        }
+      }
 
       return `
         <article class="topic-card ${isReady ? 'topic-card--ready' : 'topic-card--planned'}">
@@ -117,11 +131,7 @@
           <p class="topic-card__desc">${escapeHtml(item.description)}</p>
           <div class="topic-card__footer">
             <span class="topic-card__stats">${escapeHtml(progressText)}</span>
-            ${
-              isReady
-                ? `<a class="btn btn--primary btn--sm" href="${escapeHtml(href)}" id="launch-${escapeHtml(item.id)}${featured ? '-featured' : ''}">Open &rarr;</a>`
-                : `<span class="topic-card__stats">Coming soon</span>`
-            }
+            ${actionsHtml}
           </div>
         </article>
       `;

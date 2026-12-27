@@ -53,6 +53,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
@@ -1006,6 +1010,104 @@ input {
   margin: 0;
   font-size: 0.84rem;
   color: var(--ink-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   Focused Non-GeoGebra Mathlet Workspace
+   -------------------------------------------------------------------------- */
+.workspace--focused {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 760px;
+  margin: 0 auto;
+  gap: 1.25rem;
+}
+
+.question-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 148px;
+  padding: 1.75rem 1.5rem;
+  background: #ffffff;
+  text-align: center;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.question-stage__eyebrow {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.question-stage__prose {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 2.4vw, 1.65rem);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink-primary);
+  max-width: 44ch;
+}
+
+.question-stage__formula {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0.25rem 0.5rem;
+}
+
+.question-stage__subnote {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+.bounds-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.bounds-row .editor-shell {
+  flex: 1 1 150px;
+  min-width: 130px;
+}
+
+.bounds-row__mid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.2rem;
+  flex-shrink: 0;
+}
+
+.live-eval {
+  min-height: 1.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.topic-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.whole-class-active .question-stage {
+  min-height: 240px;
+  padding: 2.5rem 1.75rem;
 }
 
 /* --------------------------------------------------------------------------

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PEDMAS / BIDMAS — Mathlets</title>
+  <meta
+    name="description"
+    content="Practise order of operations (BIDMAS / PEDMAS) with brackets, indices, division, multiplication, addition, and subtraction."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='11' fill='%23ffffff' stroke='%23182030' stroke-width='2.2'/%3E%3Cpath d='M6.5 19.5 L14 6.5 L21.5 19.5 Z' fill='none' stroke='%23182030' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='14' cy='14' r='2.3' fill='%23d63a2f'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles/mathlets.css" />
+</head>
+<body>
+  <div id="site-nav"></div>
+
+  <main class="page-main">
+    <section class="mathlet-header" aria-labelledby="mathlet-title">
+      <div>
+        <h1 class="mathlet-header__title" id="mathlet-title">PEDMAS / BIDMAS</h1>
+        <p class="mathlet-header__subtitle">
+          Evaluate each expression carefully using the correct order of operations.
+        </p>
+      </div>
+
+      <div class="mathlet-controls">
+        <button
+          type="button"
+          class="btn btn--secondary btn--sm"
+          id="btn-whole-class"
+          aria-pressed="false"
+        >
+          Whole class mode
+        </button>
+      </div>
+    </section>
+
+    <section class="workspace--focused" id="workspace" aria-label="BIDMAS interactive exercise">
+      <div class="panel">
+        <div class="panel__head">
+          <span class="panel__label" id="question-badge">Question #1</span>
+          <span class="panel__meta" id="seed-badge">Seed</span>
+        </div>
+
+        <div class="score-strip" id="score-strip" aria-label="Progress summary">
+          <div class="score-cell">
+            <span class="score-cell__value" id="stat-score">0/0</span>
+            <span class="score-cell__label">Score</span>
+          </div>
+          <div class="score-cell">
+            <span class="score-cell__value" id="stat-streak">0</span>
+            <span class="score-cell__label">Streak</span>
+          </div>
+          <div class="score-cell">
+            <span class="score-cell__value" id="stat-best">0</span>
+            <span class="score-cell__label">Best Streak</span>
+          </div>
+        </div>
+
+        <div class="question-stage">
+          <p class="question-stage__eyebrow">Evaluate</p>
+          <div class="question-stage__formula" id="question-formula"></div>
+        </div>
+
+        <div class="panel__body">
+          <div class="answer-section" id="answer-section">
+            <span class="answer-label">Your answer (enter a single integer and press Enter or click Check):</span>
+            <div class="answer-row">
+              <div class="editor-shell" id="answer-editor-mount" aria-label="Math answer editor"></div>
+            </div>
+
+            <div class="action-row">
+              <button type="button" class="btn btn--primary" id="btn-check">Check Answer</button>
+              <button type="button" class="btn btn--secondary" id="btn-hint">Hint</button>
+              <button type="button" class="btn btn--ghost" id="btn-reveal">Show Solution</button>
+              <span class="action-row__spacer"></span>
+              <button
+                type="button"
+                class="btn btn--ghost btn--sm"
+                id="btn-keyboard"
+                aria-pressed="false"
+              >
+                Math keypad
+              </button>
+              <button type="button" class="btn btn--ghost btn--sm" id="btn-reset">Reset</button>
+            </div>
+          </div>
+
+          <div id="feedback-box" hidden aria-live="polite"></div>
+          <div id="hint-box" hidden aria-live="polite"></div>
+          <div id="solution-box" hidden aria-live="polite"></div>
+        </div>
+
+        <div class="applet-footer">
+          <span>Your question seed and streak are saved automatically across page reloads.</span>
+          <button type="button" class="btn btn--secondary btn--sm" id="btn-next">
+            New Question &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <details class="reference-details">
+      <summary>Order of Operations (BIDMAS / PEDMAS) Reminder</summary>
+      <div class="reference-grid">
+        <div class="reference-item">
+          <h3 class="reference-item__name">1. Brackets / Parentheses</h3>
+          <p class="reference-item__desc">Evaluate expressions inside brackets first.</p>
+        </div>
+        <div class="reference-item">
+          <h3 class="reference-item__name">2. Indices / Exponents</h3>
+          <p class="reference-item__desc">Evaluate powers and roots (such as squares) next.</p>
+        </div>
+        <div class="reference-item">
+          <h3 class="reference-item__name">3. Division &amp; Multiplication</h3>
+          <p class="reference-item__desc">Work left to right — division and multiplication have equal priority.</p>
+        </div>
+        <div class="reference-item">
+          <h3 class="reference-item__name">4. Addition &amp; Subtraction</h3>
+          <p class="reference-item__desc">Work left to right — addition and subtraction have equal priority.</p>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

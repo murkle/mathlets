@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { getReadyMathlets } from '../lib/catalog.js';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -116,4 +117,21 @@ test('GeoGebra Web3D and JLM ES6 module endpoints are wired in lib/', () => {
     ggbEditorSrc.includes('https://www.geogebra.org/apps/latest/editor/editor.nocache.mjs'),
     'lib/ggb-editor.js must use latest editor.nocache.mjs',
   );
+});
+
+test('every status: ready mathlet in catalog has an index.html and ES6 app.js on disk', () => {
+  const ready = getReadyMathlets();
+  assert.ok(ready.length >= 7, `Expected at least 7 ready mathlets, found ${ready.length}`);
+
+  for (const item of ready) {
+    const dir = path.join(ROOT_DIR, item.path);
+    assert.ok(
+      fs.existsSync(path.join(dir, 'index.html')),
+      `Ready mathlet "${item.id}" is missing ${item.path}index.html`,
+    );
+    assert.ok(
+      fs.existsSync(path.join(dir, 'app.js')),
+      `Ready mathlet "${item.id}" is missing ${item.path}app.js`,
+    );
+  }
 });
