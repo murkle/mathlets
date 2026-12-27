@@ -19,7 +19,6 @@ const streakValueEl = document.getElementById('stat-streak');
 const bestStreakValueEl = document.getElementById('stat-best');
 
 const questionProseEl = document.getElementById('question-prose');
-const questionFormulaEl = document.getElementById('question-formula');
 
 const singleRowEl = document.getElementById('single-answer-row');
 const singleEditorMountEl = document.getElementById('single-editor-mount');
@@ -166,14 +165,14 @@ const controller = createExerciseController({
         ? 'Enter the lower and upper bounds within which x must lie:'
         : 'Enter the rounded value (press Enter or click Check):';
 
-      const qKey = `${snapshot.level}:${state.seed}:${question.promptLatex}`;
+      const qKey = `${snapshot.level}:${state.seed}:${question.promptText}`;
       if (qKey !== lastQuestionKey) {
         lastQuestionKey = qKey;
-        questionProseEl.textContent = question.promptText;
-        renderFormula(questionFormulaEl, question.promptLatex, {
-          size: 26,
-          ariaLabel: question.promptText,
-        }).catch(console.error);
+        if (isBounds) {
+          questionProseEl.innerHTML = `If <em>x</em> = ${question.valueText} when rounded to ${question.targetLabel}, find the error interval for <em>x</em>.`;
+        } else {
+          questionProseEl.textContent = question.promptText;
+        }
         clearEditors();
       }
     }

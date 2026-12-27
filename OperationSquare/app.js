@@ -91,17 +91,13 @@ function updateStatsUI() {
 function updateActivePrompt() {
   if (!grid) return;
   if (finished) {
-    renderFormula(activePromptFormulaEl, '\\text{Grid complete!}', {
-      size: 24,
-      ariaLabel: 'Grid complete',
-    }).catch(console.error);
+    activePromptFormulaEl.removeAttribute('data-latex');
+    activePromptFormulaEl.textContent = 'Grid complete!';
     return;
   }
   if (revealed) {
-    renderFormula(activePromptFormulaEl, '\\text{Answers shown}', {
-      size: 24,
-      ariaLabel: 'Answers shown',
-    }).catch(console.error);
+    activePromptFormulaEl.removeAttribute('data-latex');
+    activePromptFormulaEl.textContent = 'Answers shown';
     return;
   }
   const left = grid.leftNos[currentRow];

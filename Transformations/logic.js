@@ -103,7 +103,7 @@ export function generateTransformationQuestion(rng, level = '5') {
     const dir = angle > 0 ? 'anticlockwise' : 'clockwise';
     const absAngle = Math.abs(angle);
     promptText = `Drag A′, B′, C′, D′ to rotate ABCD ${absAngle}° ${dir} about centre O.`;
-    promptLatex = `${absAngle}^{\\circ}\\;\\text{${dir}}`;
+    promptLatex = null;
     hint =
       absAngle === 180
         ? 'A 180° rotation sends each vertex directly through O to the opposite side at the same distance.'
