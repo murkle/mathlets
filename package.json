@@ -1,0 +1,18 @@
+{
+  "name": "mathlets",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive mathematics practice applets modernized from mathlets.co.uk using GeoGebra ES6 modules and JLM.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/murkle/mathlets.git"
+  },
+  "homepage": "https://murkle.github.io/mathlets/"
+}

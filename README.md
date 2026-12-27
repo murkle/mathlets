@@ -1,0 +1,40 @@
+# Mathlets
+
+Interactive mathematics practice applets modernized from [mathlets.co.uk](https://www.mathlets.co.uk/) and hosted at [murkle.github.io/mathlets](https://murkle.github.io/mathlets/).
+
+No adverts, no tracking — just Math Practice.
+
+## Architecture
+
+- **Zero legacy wrappers:** All SCORM wrappers, `deployggb.js`, `jsMath`, `cookieLib.js`, `jsDeriv.js`, and `disableF5.js` have been removed.
+- **GeoGebra Web3D ES6 module:** Applets load via `https://www.geogebra.org/apps/latest/web3d/web3d.nocache.mjs` through [`lib/ggb-applet.js`](lib/ggb-applet.js).
+- **GeoGebra JLM ES6 module:** All LaTeX rendering (`formula`) and formula input (`editor`) outside GeoGebra applets use `https://www.geogebra.org/apps/latest/editor/editor.nocache.mjs` through [`lib/ggb-editor.js`](lib/ggb-editor.js).
+- **Deterministic reload persistence:** [`lib/storage.js`](lib/storage.js) and [`lib/random.js`](lib/random.js) preserve the active question seed, score, and streak per mathlet and level across page reloads (using `randomSeed` and `SetSeed()` for GeoGebra applets).
+- **Subpath-safe relative URLs:** All shared modules and links resolve cleanly under `/mathlets/` on GitHub Pages as well as local root servers.
+
+## Shared Library (`lib/`)
+
+| Module | Purpose |
+| --- | --- |
+| `lib/catalog.js` | Topic catalog, levels, and subpath-safe URL resolution |
+| `lib/nav.js` | Shared navigation bar, breadcrumbs, and topic menu |
+| `lib/storage.js` | Scoped `localStorage` persistence per mathlet and level |
+| `lib/random.js` | Deterministic seeded PRNG (`Mulberry32`) and GeoGebra `SetSeed()` helpers |
+| `lib/math-eval.js` | Safe mathematical expression parser and equivalence evaluator |
+| `lib/ggb-applet.js` | ES6 wrapper for `web3d.nocache.mjs` with seeded state |
+| `lib/ggb-editor.js` | ES6 wrapper for `editor.nocache.mjs` (`formula` + `editor`) |
+| `lib/exercise.js` | Shared exercise lifecycle controller (seed, score, streak, hints, solutions) |
+
+## Live Mathlets
+
+- **Circle Theorems** (`CircleTheorems/`): All 11 circle theorem cases using GeoGebra material `yshmp5fc`.
+
+## Testing & Deployment
+
+Run the test suite locally with Node.js 20+:
+
+```bash
+npm test
+```
+
+Pushing to `main` runs `npm test` in GitHub Actions and deploys the static site to GitHub Pages.
